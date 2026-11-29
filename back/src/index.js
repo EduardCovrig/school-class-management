@@ -1,6 +1,7 @@
 require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
+const path = require('path'); 
 
 // pornim conexiunea la firestore imediat ce se incarca aplicatia
 require('./config/firestore');
@@ -35,6 +36,15 @@ app.use('/api/classes', classesRoutes);
 app.use('/api/users', usersRoutes);
 app.use('/api/assignments', assignmentsRoutes);
 app.use('/api/grades', gradesRoutes);
+
+// dam toate fisierele statice compilate ale frontend-ului Vue in productie
+const frontDistPath = path.join(__dirname, '../../front/dist');
+app.use(express.static(frontDistPath));
+
+// orice ruta care nu incepe cu /api trimite index.html ca sa preia Vue Router navigarea
+app.get('*', (req, res) => {
+  res.sendFile(path.join(frontDistPath, 'index.html'));
+});
 
 // middleware global pentru erori: prinde orice eroare trimisa cu next(err) din rute
 // ne asigura ca serverul nu crapa si raspunde mereu cu un json curat
