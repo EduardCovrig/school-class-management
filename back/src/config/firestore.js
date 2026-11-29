@@ -1,10 +1,10 @@
 const admin = require('firebase-admin');
 const path = require('path');
 
-// construim calea absoluta catre fisierul cu cheia contului de serviciu din .env
-const serviceAccountPath = path.resolve(__dirname, '../../', process.env.FIREBASE_SERVICE_ACCOUNT_PATH);
-const serviceAccount = require(serviceAccountPath);
-
+const serviceAccount = process.env.FIREBASE_SERVICE_ACCOUNT_JSON //cheia pentru Azure 
+  ? JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON)
+  : require(path.resolve(__dirname, '../../', process.env.FIREBASE_SERVICE_ACCOUNT_PATH)); //pathul local absolut
+  
 // initializam firebase admin sdk pe server
 // asta ne da acces complet la firestore si la verificarea token-urilor din firebase auth
 admin.initializeApp({
