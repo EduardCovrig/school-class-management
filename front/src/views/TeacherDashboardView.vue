@@ -20,8 +20,9 @@ const editingGradeId = ref(null); // tine id-ul notei pe care o editam acum
 const gradeError = ref('');
 const gradeSuccess = ref('');
 
-// criteriul selectat pentru sortarea avansata multi-criteriu (+5p bonus)
+// criteriul selectat pentru sortarea avansata multi-criteriu (+5p bonus) + search elev
 const sortMode = ref('avg_desc_name_asc');
+const studentSearch = ref('');
 
 // proprietate calculata: returneaza lista de materii disponibile pentru clasa aleasa in dropdown
 const availableSubjects = computed(() => {
@@ -30,26 +31,30 @@ const availableSubjects = computed(() => {
 });
 
 // proprietate calculata: combina elevii clasei cu notele lor la materia selectata,
-// calculeaza media fiecarui elev si aplica sortarea dupa doua criterii
+// calculeaza media fiecarui elev, filtreaza dupa search si aplica sortarea dupa doua criterii
 const sortedStudentRows = computed(() => {
-  const rows = schoolStore.students.map((student) => {
-    // filtram notele elevului curent si le ordonam dupa modul
-    const studentGrades = schoolStore.grades
-      .filter((g) => g.student.id === student.id)
-      .sort((a, b) => a.module - b.module || b.value - a.value);
+  const q = studentSearch.value.trim().toLowerCase();
 
-    // calculam media aritmetica daca elevul are cel putin o nota
-    const avg =
-      studentGrades.length > 0
-        ? studentGrades.reduce((sum, g) => sum + g.value, 0) / studentGrades.length
-        : null;
+  const rows = schoolStore.students
+    .filter((student) => !q || student.fullName?.toLowerCase().includes(q))
+    .map((student) => {
+      // filtram notele elevului curent si le ordonam dupa modul
+      const studentGrades = schoolStore.grades
+        .filter((g) => g.student.id === student.id)
+        .sort((a, b) => a.module - b.module || b.value - a.value);
 
-    return {
-      ...student,
-      grades: studentGrades,
-      average: avg
-    };
-  });
+      // calculam media aritmetica daca elevul are cel putin o nota
+      const avg =
+        studentGrades.length > 0
+          ? studentGrades.reduce((sum, g) => sum + g.value, 0) / studentGrades.length
+          : null;
+
+      return {
+        ...student,
+        grades: studentGrades,
+        average: avg
+      };
+    });
 
   // sortare avansata dupa mai multe criterii (criteriul principal + departajare pe al doilea criteriu)
   return rows.sort((a, b) => {
@@ -163,6 +168,7 @@ async function selectAssignment(assignment) {
   gradeSuccess.value = '';
   editingGradeId.value = null;
   gradeStudentId.value = '';
+  studentSearch.value = '';
   await Promise.all([
     schoolStore.loadStudents(assignment.class.id),
     schoolStore.loadGrades(assignment.id)
@@ -355,9 +361,15 @@ async function handleDeleteGrade(id) {
           <p class="text-xs text-slate-500">Add, edit or delete student grades (scale 1–10, modules 1–5)</p>
         </div>
 
-        <!-- selector pentru sortarea avansata multi-criteriu -->
-        <div class="flex items-center gap-2">
-          <label class="text-xs font-medium text-slate-600">Sort students:</label>
+        <!-- search student + sortare multi-criteriu -->
+        <div class="flex flex-wrap items-center gap-2">
+          <input
+            v-model="studentSearch"
+            type="text"
+            placeholder="Search student..."
+            class="px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          />
+          <label class="text-xs font-medium text-slate-600">Sort:</label>
           <select v-model="sortMode" class="px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs bg-white">
             <option value="avg_desc_name_asc">Average (High → Low), then Name (A–Z)</option>
             <option value="avg_asc_name_asc">Average (Low → High), then Name (A–Z)</option>
@@ -439,7 +451,7 @@ async function handleDeleteGrade(id) {
           <tbody class="divide-y divide-slate-100">
             <tr v-if="sortedStudentRows.length === 0">
               <td colspan="3" class="px-4 py-4 text-center text-slate-500">
-                No students enrolled in Class {{ selectedAssignment.class.name }}.
+                No matching students found.
               </td>
             </tr>
             <tr v-for="row in sortedStudentRows" :key="row.id" class="hover:bg-slate-50">
