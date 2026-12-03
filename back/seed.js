@@ -1,5 +1,4 @@
-//folosim faker ca sa ne dea datele pt seed.
-
+// folosim faker ca sa ne dea datele pt seed
 require('dotenv').config();
 const { faker } = require('@faker-js/faker');
 const { db } = require('./src/config/firestore');
@@ -9,7 +8,7 @@ const LETTERS = ['A', 'B', 'C', 'D'];
 const SUBJECTS = ['Mathematics', 'Computer Science', 'English', 'Physics', 'History', 'Literature'];
 
 async function seed() {
-  // folosim batch ca sa trimitem toate scrierile dintr-o singura bucata
+  // folosim batch ca sa trimitem toate scrierile dintr-o singura bucata (max 500 operatii/batch)
   const batch = db.batch();
 
   // 1. cream mai intai cele 16 clase (9A .. 12D)
@@ -29,26 +28,31 @@ async function seed() {
     }
   }
 
-  // 2. cream 16 elevi de test si le punem o copie a clasei (id si name)
+  // 2. cream intre 10 si 15 elevi pentru FIECARE clasa
   const students = [];
-  for (let i = 0; i < 16; i++) {
-    const firstName = faker.person.firstName();
-    const lastName = faker.person.lastName();
-    const fullName = `${firstName} ${lastName}`;
-    const assignedClass = faker.helpers.arrayElement(classes);
-    const studentRef = db.collection('users').doc();
+  let counter = 1;
+  for (const cls of classes) {
+    const studentsCount = faker.number.int({ min: 10, max: 15 });
 
-    batch.set(studentRef, {
-      fullName,
-      email: faker.internet.email({ firstName, lastName }).toLowerCase(),
-      role: 'student',
-      class: assignedClass // copie denormalizata: { id, name }
-    });
+    for (let i = 0; i < studentsCount; i++) {
+      const firstName = faker.person.firstName();
+      const lastName = faker.person.lastName();
+      const fullName = `${firstName} ${lastName}`;
+      const studentRef = db.collection('users').doc();
 
-    students.push({ id: studentRef.id, fullName, class: assignedClass });
+      batch.set(studentRef, {
+        fullName,
+        email: `${firstName.toLowerCase()}.${lastName.toLowerCase()}${counter}@school.edu`,
+        role: 'student',
+        class: cls // copie denormalizata: { id, name }
+      });
+
+      students.push({ id: studentRef.id, fullName, class: cls });
+      counter++;
+    }
   }
 
-  // 3. cream un profesor demo si doua incadrari (assignments) ca exemplu de relatii
+  // 3. cream un profesor demo si o incadrare (assignment) ca exemplu de relatii
   const teacherRef = db.collection('users').doc('demo_teacher');
   batch.set(teacherRef, {
     fullName: 'Prof. Adrian Ionescu',
@@ -64,22 +68,24 @@ async function seed() {
     year: '2026/2027'
   });
 
-  // 4. daca avem elevi in 9A le punem si cate o nota de test
+  // 4. le punem elevilor din 9A cate 2 note pe module diferite ca sa testam usor sortarea
   const studentsIn9A = students.filter((s) => s.class.id === '9A');
   for (const st of studentsIn9A) {
-    const gradeRef = db.collection('grades').doc();
-    batch.set(gradeRef, {
-      value: faker.number.int({ min: 7, max: 10 }),
-      module: 1,
-      student: { id: st.id, fullName: st.fullName },
-      assignment: {
-        id: assignmentRef.id,
-        className: '9A',
-        subject: 'Mathematics',
-        teacherId: teacherRef.id
-      },
-      createdAt: new Date().toISOString()
-    });
+    for (const mod of [1, 2]) {
+      const gradeRef = db.collection('grades').doc();
+      batch.set(gradeRef, {
+        value: faker.number.int({ min: 5, max: 10 }),
+        module: mod,
+        student: { id: st.id, fullName: st.fullName },
+        assignment: {
+          id: assignmentRef.id,
+          className: '9A',
+          subject: 'Mathematics',
+          teacherId: teacherRef.id
+        },
+        createdAt: new Date().toISOString()
+      });
+    }
   }
 
   await batch.commit();
