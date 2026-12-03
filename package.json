@@ -1,9 +1,9 @@
 {
   "name": "school-class-management",
-  "description": "Aici isi va instala in Azure toate dependintele necesare, --prefix ruleaza comenzile direct in /back si in /front fara sa mai dam noi cd",
+  "description": "Aici isi va instala in Azure toate dependintele necesare, --prefix ruleaza comenzile direct in /back si in /front fara sa mai dam noi cd. Am pus rm node modules ca sa se dea mai repede deploymentul pe azure. (10m->~2m)",
   "private": true,
   "scripts": {
-    "build": "npm install --prefix back && npm install --prefix front && npm run build --prefix front",
+    "build": "npm install --prefix back && npm install --prefix front && npm run build --prefix front && rm -rf front/node_modules"
     "start": "node back/src/index.js"
   }
 }
