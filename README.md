@@ -95,8 +95,13 @@ Starts on http://localhost:3000.
 Available at http://localhost:5173.
 
 ## 👤 Test Accounts & Quick Start
-You can register new Teacher or Student accounts directly from /register (students choose from any of the 16 seeded classes 9A–12D):
+You can sign in immediately using the pre-seeded accounts below (created automatically by npm run seed) or register new Teacher/Student accounts from /register:
 
-**Teacher flow**: Register with role Teacher → add an assignment (e.g. Class 9A + Mathematics) → record, edit, or sort grades for the seeded students in that class.
+| Role | Name | Email | Password | Pre-seeded Data |
+| :--- | :--- | :--- | :--- | :--- |
+| **Teacher** | Eduard Covrig Profesor | `eduardcovrigteacher@gmail.com` | `123456` | Assigned to 8 classes (`9A`–`10D`, Mathematics & Computer Science) with graded rosters across Modules 1–3 |
+| **Student** | Eduard Covrig Elev | `eduardcovrigstudent@gmail.com` | `123456` | Enrolled in Class `9A` with grades recorded across Modules 1–3 |
 
-**Student flow**: Register with role Student (e.g. select Class 9A) → log in as a teacher to assign grades to your new student → switch back to the student account to view updated subject averages.
+**Teacher flow**: Sign in with the Teacher account → switch between your 8 assigned classes in /teacher, search students by name, sort by average, or add/edit grades → open /classes to inspect all 16 classes and search across the student directory.
+
+**Student flow**: Sign in with the Student account → view your module-by-module breakdown (M1–M5), subject averages, and overall GPA.
