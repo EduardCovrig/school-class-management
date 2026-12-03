@@ -10,6 +10,14 @@ The goal was to build a clean, secure full-stack application with strict client-
 
 [School Class Management — Live Demo](https://eduardcovrig-gzhwhvbfc7hwhvf3.italynorth-01.azurewebsites.net)
 
+| Class Dashboard |
+| :---: |
+| ![Class Dashboard](docs/classes.png) |
+
+| Register | Grades |
+| :---: | :---: |
+| ![Register](docs/register.png) | ![Grades](docs/grades.png) |
+
 ---
 
 ## 📐 Architecture & Design Decisions
