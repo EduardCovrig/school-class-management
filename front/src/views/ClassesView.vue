@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { useAuthStore } from '../stores/auth';
 
 const authStore = useAuthStore();
@@ -7,8 +7,21 @@ const authStore = useAuthStore();
 const classes = ref([]);
 const students = ref([]);
 const selectedClassId = ref('');
+const searchQuery = ref('');
 const loading = ref(true);
 const error = ref('');
+
+// filtram elevii afisati in tabel dupa nume sau email
+const filteredStudents = computed(() => {
+  const q = searchQuery.value.trim().toLowerCase();
+  if (!q) return students.value;
+
+  return students.value.filter(
+    (s) =>
+      s.fullName?.toLowerCase().includes(q) ||
+      s.email?.toLowerCase().includes(q)
+  );
+});
 
 // aducem toate clasele din api
 async function fetchClasses() {
@@ -103,11 +116,32 @@ onMounted(async () => {
 
       <!-- tabel responsive cu elevii din baza de date -->
       <section class="bg-white rounded-xl border border-slate-200 overflow-hidden">
-        <div class="px-4 py-3 border-b border-slate-200 flex items-center justify-between">
-          <h2 class="font-semibold text-slate-800">
-            Students {{ selectedClassId ? `- Class ${selectedClassId}` : '(All)' }}
-          </h2>
-          <span class="text-xs text-slate-500">{{ students.length }} total</span>
+        <div class="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <h2 class="font-semibold text-slate-800">
+              Students {{ selectedClassId ? `- Class ${selectedClassId}` : '(All)' }}
+            </h2>
+            <span class="text-xs text-slate-500">
+              {{ filteredStudents.length }} / {{ students.length }}
+            </span>
+          </div>
+
+          <!-- search elev dupa nume sau email -->
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <input
+              v-model="searchQuery"
+              type="text"
+              placeholder="Search student by name..."
+              class="w-full sm:w-64 px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+            <button
+              v-if="searchQuery"
+              @click="searchQuery = ''"
+              class="px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg text-slate-600 hover:bg-slate-50"
+            >
+              Clear
+            </button>
+          </div>
         </div>
 
         <div class="overflow-x-auto">
@@ -120,12 +154,12 @@ onMounted(async () => {
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100">
-              <tr v-if="students.length === 0">
+              <tr v-if="filteredStudents.length === 0">
                 <td colspan="3" class="px-4 py-4 text-center text-slate-500">
                   No students found.
                 </td>
               </tr>
-              <tr v-for="student in students" :key="student.id" class="hover:bg-slate-50">
+              <tr v-for="student in filteredStudents" :key="student.id" class="hover:bg-slate-50">
                 <td class="px-4 py-2.5 font-medium text-slate-800">{{ student.fullName }}</td>
                 <td class="px-4 py-2.5 text-slate-600">{{ student.email }}</td>
                 <td class="px-4 py-2.5">
