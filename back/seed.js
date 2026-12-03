@@ -87,7 +87,7 @@ async function seed() {
   await clearCollections(['grades', 'assignments', 'users', 'classes']);
 
   // 1. cream/actualizam conturile reale in Firebase Auth pentru profesor si elev
-  const teacherEmail = 'eduuardcovrig@gmail.com';
+  const teacherEmail = 'eduardcovrigteacher@gmail.com';
   const teacherName = 'Eduard Covrig Profesor';
   const teacherUid = await ensureAuthUser({
     email: teacherEmail,
@@ -95,7 +95,7 @@ async function seed() {
     displayName: teacherName
   });
 
-  const studentEmail = 'eduardcovrig@gmail.com';
+  const studentEmail = 'eduardcovrigstudent@gmail.com';
   const studentName = 'Eduard Covrig Elev';
   const studentUid = await ensureAuthUser({
     email: studentEmail,
@@ -224,4 +224,5 @@ async function seed() {
 
 seed().catch((err) => {
   console.error('Error while seeding database:', err);
-  process.exit(1
+  process.exit(1);
+});
